@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saudi Sector Scorecard</title>
+<meta name="description" content="16 Saudi listed companies in 6 sectors, compared on growth, profit, stability and stock return, 2022 to 2025.">
+<script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f8f7; color: #1b2621; font: 16px/1.5 "Segoe UI", Arial, sans-serif; }
+  header { background: #0b3d2e; color: #fff; padding: 28px 16px; }
+  .wrap { max-width: 1120px; margin: auto; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.2; }
+  header p { margin: 6px 0 0; color: #c3d3cb; }
+  main { padding: 20px 16px 32px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .filters { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  label { font-size: 14px; color: #5d6b65; display: block; }
+  select { font: inherit; padding: 8px 12px; min-width: 150px; border: 1px solid #b8c5be; border-radius: 8px; background: #fff; color: inherit; }
+  .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+  .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { background: #fff; border: 1px solid #e0e7e3; border-radius: 10px; padding: 16px; min-width: 0; }
+  .kpi span { color: #5d6b65; font-size: 14px; display: block; }
+  .kpi b { font-size: 26px; font-weight: 600; display: block; line-height: 1.3; }
+  .muted { color: #5d6b65; font-size: 14px; margin: 0 0 12px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #e0e7e3; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #5d6b65; font-weight: 600; }
+  td.best { background: #f7e3b0; font-weight: 600; }
+  @media (max-width: 760px) { .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 26px; } .kpi b { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Saudi Sector Scorecard</h1>
+  <p>16 listed companies, 6 sectors, 2022 to 2025. Amounts in Saudi riyals.</p>
+</div></header>
+<main class="wrap">
+  <div class="filters">
+    <div><label for="sector">Sector</label><select id="sector"></select></div>
+    <div><label for="year">Year</label><select id="year"></select></div>
+  </div>
+  <section class="grid kpi" id="kpi" aria-live="polite"></section>
+  <section class="grid two">
+    <div class="card"><h2 id="t1"></h2><div id="revenue"></div></div>
+    <div class="card"><h2 id="t2"></h2><div id="margin"></div></div>
+  </section>
+  <section class="grid"><div class="card"><h2 id="t3"></h2><div id="companies"></div></div></section>
+  <section class="card">
+    <h2>Sector scorecard</h2>
+    <p class="muted">The best result on each measure is highlighted. Average rank covers all four measures, and lower is better. Profit swing is the gap between the best and worst year, as a share of average profit.</p>
+    <div class="scroll"><table id="score"></table></div>
+  </section>
+  <p class="muted" style="margin-top:16px">Source: Yahoo Finance. The 16 companies are a selection and do not represent whole sectors. Food and Telecom profits in 2024 include one-off gains at Savola and stc. A learning project, not investment advice.</p>
+</main>
+<script>
+const DATA = [
+  {"company": "AlRajhi", "sector": "Banking", "year": 2022, "revenue": 28.5535, "profit": 17.1508},
+  {"company": "AlRajhi", "sector": "Banking", "year": 2023, "revenue": 27.4337, "profit": 16.6212},
+  {"company": "AlRajhi", "sector": "Banking", "year": 2024, "revenue": 31.9127, "profit": 19.7222},
+  {"company": "AlRajhi", "sector": "Banking", "year": 2025, "revenue": 38.9672, "profit": 24.7918},
+  {"company": "Albilad", "sector": "Banking", "year": 2022, "revenue": 5.1741, "profit": 2.0817},
+  {"company": "Albilad", "sector": "Banking", "year": 2023, "revenue": 5.3031, "profit": 2.3689},
+  {"company": "Albilad", "sector": "Banking", "year": 2024, "revenue": 5.654, "profit": 2.8065},
+  {"company": "Albilad", "sector": "Banking", "year": 2025, "revenue": 6.1861, "profit": 3.0494},
+  {"company": "Alinma", "sector": "Banking", "year": 2022, "revenue": 7.9677, "profit": 3.5991},
+  {"company": "Alinma", "sector": "Banking", "year": 2023, "revenue": 9.6861, "profit": 4.8392},
+  {"company": "Alinma", "sector": "Banking", "year": 2024, "revenue": 10.9342, "profit": 5.8317},
+  {"company": "Alinma", "sector": "Banking", "year": 2025, "revenue": 11.8415, "profit": 6.3971},
+  {"company": "Almarai", "sector": "Food", "year": 2022, "revenue": 18.7223, "profit": 1.7598},
+  {"company": "Almarai", "sector": "Food", "year": 2023, "revenue": 19.5756, "profit": 2.0491},
+  {"company": "Almarai", "sector": "Food", "year": 2024, "revenue": 20.9795, "profit": 2.3131},
+  {"company": "Almarai", "sector": "Food", "year": 2025, "revenue": 22.0649, "profit": 2.4561},
+  {"company": "Sadafco", "sector": "Food", "year": 2022, "revenue": 2.1703, "profit": 0.2073},
+  {"company": "Sadafco", "sector": "Food", "year": 2023, "revenue": 2.648, "profit": 0.3088},
+  {"company": "Sadafco", "sector": "Food", "year": 2024, "revenue": 2.8577, "profit": 0.4837},
+  {"company": "Sadafco", "sector": "Food", "year": 2025, "revenue": 2.9994, "profit": 0.4774},
+  {"company": "Savola", "sector": "Food", "year": 2022, "revenue": 28.0547, "profit": 0.7428},
+  {"company": "Savola", "sector": "Food", "year": 2023, "revenue": 24.1495, "profit": 0.8992},
+  {"company": "Savola", "sector": "Food", "year": 2024, "revenue": 23.0456, "profit": 9.9743},
+  {"company": "Savola", "sector": "Food", "year": 2025, "revenue": 26.0811, "profit": 0.8745},
+  {"company": "Bupa", "sector": "Insurance", "year": 2022, "revenue": 13.4384, "profit": 0.8051},
+  {"company": "Bupa", "sector": "Insurance", "year": 2023, "revenue": 16.4648, "profit": 0.9402},
+  {"company": "Bupa", "sector": "Insurance", "year": 2024, "revenue": 18.7943, "profit": 1.166},
+  {"company": "Bupa", "sector": "Insurance", "year": 2025, "revenue": 20.0871, "profit": 1.0791},
+  {"company": "Tawuniya", "sector": "Insurance", "year": 2022, "revenue": 9.988, "profit": 0.3022},
+  {"company": "Tawuniya", "sector": "Insurance", "year": 2023, "revenue": 13.8611, "profit": 0.6164},
+  {"company": "Tawuniya", "sector": "Insurance", "year": 2024, "revenue": 16.6281, "profit": 1.022},
+  {"company": "Tawuniya", "sector": "Insurance", "year": 2025, "revenue": 19.6528, "profit": 1.1031},
+  {"company": "Extra", "sector": "Retail", "year": 2022, "revenue": 6.0311, "profit": 0.4402},
+  {"company": "Extra", "sector": "Retail", "year": 2023, "revenue": 6.2007, "profit": 0.3905},
+  {"company": "Extra", "sector": "Retail", "year": 2024, "revenue": 6.7812, "profit": 0.5279},
+  {"company": "Extra", "sector": "Retail", "year": 2025, "revenue": 7.4461, "profit": 0.497},
+  {"company": "Jarir", "sector": "Retail", "year": 2022, "revenue": 9.3917, "profit": 0.9698},
+  {"company": "Jarir", "sector": "Retail", "year": 2023, "revenue": 10.5949, "profit": 0.973},
+  {"company": "Jarir", "sector": "Retail", "year": 2024, "revenue": 10.6193, "profit": 0.974},
+  {"company": "Jarir", "sector": "Retail", "year": 2025, "revenue": 11.3652, "profit": 1.0492},
+  {"company": "Othaim", "sector": "Retail", "year": 2022, "revenue": 9.5495, "profit": 1.0795},
+  {"company": "Othaim", "sector": "Retail", "year": 2023, "revenue": 10.2337, "profit": 0.482},
+  {"company": "Othaim", "sector": "Retail", "year": 2024, "revenue": 10.7629, "profit": 0.511},
+  {"company": "Othaim", "sector": "Retail", "year": 2025, "revenue": 11.0888, "profit": 0.2501},
+  {"company": "Mobily", "sector": "Telecom", "year": 2022, "revenue": 15.7174, "profit": 1.6569},
+  {"company": "Mobily", "sector": "Telecom", "year": 2023, "revenue": 16.7627, "profit": 2.232},
+  {"company": "Mobily", "sector": "Telecom", "year": 2024, "revenue": 18.2064, "profit": 3.1068},
+  {"company": "Mobily", "sector": "Telecom", "year": 2025, "revenue": 19.6417, "profit": 3.4664},
+  {"company": "STC", "sector": "Telecom", "year": 2022, "revenue": 67.4315, "profit": 12.1705},
+  {"company": "STC", "sector": "Telecom", "year": 2023, "revenue": 71.7772, "profit": 13.2954},
+  {"company": "STC", "sector": "Telecom", "year": 2024, "revenue": 75.8934, "profit": 24.6887},
+  {"company": "STC", "sector": "Telecom", "year": 2025, "revenue": 77.8187, "profit": 14.828},
+  {"company": "Zain", "sector": "Telecom", "year": 2022, "revenue": 9.0752, "profit": 0.5497},
+  {"company": "Zain", "sector": "Telecom", "year": 2023, "revenue": 9.8826, "profit": 1.267},
+  {"company": "Zain", "sector": "Telecom", "year": 2024, "revenue": 10.3655, "profit": 0.5964},
+  {"company": "Zain", "sector": "Telecom", "year": 2025, "revenue": 10.9833, "profit": 0.6035},
+  {"company": "Leejam", "sector": "Tourism & Entertainment", "year": 2022, "revenue": 1.0658, "profit": 0.2548},
+  {"company": "Leejam", "sector": "Tourism & Entertainment", "year": 2023, "revenue": 1.3254, "profit": 0.3562},
+  {"company": "Leejam", "sector": "Tourism & Entertainment", "year": 2024, "revenue": 1.5014, "profit": 0.457},
+  {"company": "Leejam", "sector": "Tourism & Entertainment", "year": 2025, "revenue": 1.6143, "profit": 0.3049},
+  {"company": "Seera", "sector": "Tourism & Entertainment", "year": 2022, "revenue": 2.1144, "profit": -0.0477},
+  {"company": "Seera", "sector": "Tourism & Entertainment", "year": 2023, "revenue": 3.2908, "profit": 0.2257},
+  {"company": "Seera", "sector": "Tourism & Entertainment", "year": 2024, "revenue": 4.0908, "profit": -0.199},
+  {"company": "Seera", "sector": "Tourism & Entertainment", "year": 2025, "revenue": 4.7164, "profit": 0.0464}
+];    // company, sector, year, revenue and net profit in SAR billion
+const SCORE = [["Banking", 36.7, 60.1, 41.8, 23.0, 2.8], ["Insurance", 69.6, 5.5, 61.5, 67.0, 3.0], ["Telecom", 17.6, 17.4, 71.4, 51.0, 3.2], ["Retail", 19.7, 6.0, 34.0, -13.6, 3.8], ["Tourism & Entertainment", 99.1, 5.5, 107.3, 29.5, 3.8], ["Food", 4.5, 7.4, 178.5, 31.4, 4.5]];  // sector, growth, margin, swing, return, average rank
+
+const $ = id => document.getElementById(id);
+const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
+const unique = a => [...new Set(a)].sort();
+const sectors = unique(DATA.map(r => r.sector)), years = unique(DATA.map(r => r.year));
+const COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
+const GREEN = "#0b3d2e";
+
+$("sector").innerHTML = ["All sectors", ...sectors].map(s => `<option>${s}</option>`).join("");
+$("year").innerHTML = years.map(y => `<option>${y}</option>`).join("");
+$("year").value = years[years.length - 1];
+
+const layout = extra => ({
+  height: 300, margin: { l: 50, r: 16, t: 16, b: 36 }, paper_bgcolor: "#fff", plot_bgcolor: "#fff", dragmode: false,
+  font: { family: "Segoe UI, Arial", size: 13, color: "#5d6b65" }, ...extra
+});
+const config = { displayModeBar: false, responsive: true };
+const grid = { gridcolor: "#e7ecea", zerolinecolor: "#b8c5be" };
+
+function update() {
+  const sector = $("sector").value, year = +$("year").value, all = sector === "All sectors";
+  const rows = DATA.filter(r => all || r.sector === sector);
+  const now = rows.filter(r => r.year === year), before = rows.filter(r => r.year === year - 1);
+  const rev = sum(now, "revenue"), profit = sum(now, "profit");
+  const change = before.length ? (rev / sum(before, "revenue") - 1) * 100 : null;
+
+  $("kpi").innerHTML = [
+    ["Revenue", `SAR ${rev.toFixed(1)} bn`, change === null ? "First year in the data" : `${change >= 0 ? "+" : ""}${change.toFixed(1)}% vs ${year - 1}`],
+    ["Net profit", `SAR ${profit.toFixed(1)} bn`, `in ${year}`],
+    ["Net margin", `${(profit / rev * 100).toFixed(1)}%`, "profit as a share of revenue"],
+    ["Companies", now.length, sector]
+  ].map(([a, b, c]) => `<div class="card"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join("");
+
+  $("t1").textContent = `Revenue by year: ${sector} (SAR billion)`;
+  const totals = years.map(y => sum(rows.filter(r => r.year === y), "revenue"));
+  Plotly.react("revenue", [{
+    type: "bar", x: years.map(String), y: totals, width: 0.5, text: totals.map(v => v.toFixed(1)), textposition: "outside", cliponaxis: false,
+    marker: { color: years.map(y => y === year ? "#e0a526" : GREEN) }, hovertemplate: "%{x}: SAR %{y:.1f} bn<extra></extra>"
+  }], layout({ xaxis: { type: "category", fixedrange: true }, yaxis: { ...grid, fixedrange: true, range: [0, Math.max(...totals) * 1.15] } }), config);
+
+  $("t2").textContent = `Net margin by ${all ? "sector" : "company"} (%)`;
+  const key = all ? "sector" : "company", names = unique(rows.map(r => r[key]));
+  Plotly.react("margin", names.map((n, i) => ({
+    type: "scatter", mode: "lines+markers", name: n, x: years.map(String), line: { width: 2, color: COLORS[i] }, marker: { size: 8 },
+    y: years.map(y => { const g = rows.filter(r => r[key] === n && r.year === y); return sum(g, "profit") / sum(g, "revenue") * 100; }),
+    hovertemplate: "%{y:.1f}%"
+  })), layout({ hovermode: "x unified", showlegend: true, legend: { orientation: "h", y: -0.15 }, height: 340,
+    xaxis: { type: "category", fixedrange: true }, yaxis: { ...grid, fixedrange: true } }), config);
+
+  $("t3").textContent = `Company revenue in ${year} (SAR billion)`;
+  const top = [...now].sort((a, b) => a.revenue - b.revenue);
+  Plotly.react("companies", [{
+    type: "bar", orientation: "h", x: top.map(r => r.revenue), y: top.map(r => r.company), text: top.map(r => r.revenue.toFixed(1)), textposition: "outside", cliponaxis: false,
+    customdata: top.map(r => [r.sector, r.profit / r.revenue * 100]), marker: { color: GREEN },
+    hovertemplate: "%{y} (%{customdata[0]})<br>Revenue: SAR %{x:.1f} bn<br>Net margin: %{customdata[1]:.1f}%<extra></extra>"
+  }], layout({ height: 70 + 30 * top.length, margin: { l: 80, r: 40, t: 8, b: 30 }, xaxis: { ...grid, fixedrange: true }, yaxis: { fixedrange: true } }), config);
+}
+
+const heads = ["Sector", "Revenue growth", "Net margin 2025", "Profit swing", "Stock return", "Average rank"];
+const best = [0, Math.max, Math.max, Math.min, Math.max, Math.min].map((f, i) => f && f(...SCORE.map(r => r[i])));
+$("score").innerHTML = `<tr>${heads.map(h => `<th scope="col">${h}</th>`).join("")}</tr>` +
+  SCORE.map(r => `<tr>${r.map((v, i) => `<td${i && v === best[i] ? ' class="best"' : ""}>${i === 0 ? v : v.toFixed(1) + (i < 5 ? "%" : "")}</td>`).join("")}</tr>`).join("");
+
+$("sector").onchange = $("year").onchange = update;
+update();
+</script>
+</body>
+</html>
