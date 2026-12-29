@@ -1,0 +1,12 @@
+pandas
+numpy
+matplotlib
+seaborn
+folium
+scikit-learn
+plotly
+dash
+yfinance
+requests
+beautifulsoup4
+openpyxl
