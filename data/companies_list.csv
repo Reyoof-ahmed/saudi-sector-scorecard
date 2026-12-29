@@ -1,0 +1,17 @@
+﻿sector,company,ticker,long_name,file
+Retail,Jarir,4190.SR,Jarir Marketing Company,Retail/Jarir.xlsx
+Retail,Extra,4003.SR,United Electronics Company,Retail/Extra.xlsx
+Retail,Othaim,4001.SR,Abdullah Al-Othaim Markets Company,Retail/Othaim.xlsx
+Banking,AlRajhi,1120.SR,Al Rajhi Banking and Investment Corporation,Banking/AlRajhi.xlsx
+Banking,Alinma,1150.SR,Alinma Bank,Banking/Alinma.xlsx
+Banking,Albilad,1140.SR,Bank Albilad,Banking/Albilad.xlsx
+Telecom,STC,7010.SR,Saudi Telecom Company,Telecom/STC.xlsx
+Telecom,Mobily,7020.SR,Etihad Etisalat Company,Telecom/Mobily.xlsx
+Telecom,Zain,7030.SR,Mobile Telecommunications Company Saudi Arabia,Telecom/Zain.xlsx
+Food,Almarai,2280.SR,Almarai Company,Food/Almarai.xlsx
+Food,Savola,2050.SR,Savola Group Company,Food/Savola.xlsx
+Food,Sadafco,2270.SR,Saudia Dairy & Foodstuff Company,Food/Sadafco.xlsx
+Insurance,Tawuniya,8010.SR,The Company for Cooperative Insurance,Insurance/Tawuniya.xlsx
+Insurance,Bupa,8210.SR,Bupa Arabia for Cooperative Insurance Company,Insurance/Bupa.xlsx
+Tourism_Entertainment,Seera,1810.SR,Seera Holding Group,Tourism_Entertainment/Seera.xlsx
+Tourism_Entertainment,Leejam,1830.SR,Leejam Sports Company,Tourism_Entertainment/Leejam.xlsx
